@@ -167,8 +167,8 @@ export const PORTFOLIO_CONTENT: PortfolioContent = {
     email: 'arvind2005india@gmail.com',
     academicEmail: 'arvind24a12res144@iitp.ac.in',
     phone: '+91-7667181474',
-    resumeUrl: '/assets/Arvind_IIT_Patna_Resume.pdf',
-    resumeFileName: 'Arvind_Kumar_Resume.pdf',
+    resumeUrl: '/assets/IIT_Patna_Resume__1.pdf',
+    resumeFileName: 'IIT_Patna_Resume__1.pdf',
     githubUsername: 'arvind05kumar',
     codingStartDate: '2024-06-01T00:00:00+05:30', // TODO: Confirm your exact coding start date (defaulted to Jun 2024 from resume)
     calComUrl: null, // TODO: Provide your Cal.com booking URL (e.g. 'https://cal.com/your-handle')
@@ -386,7 +386,7 @@ export const PORTFOLIO_CONTENT: PortfolioContent = {
         type: 'experience',
         organization: 'Acrobite',
         roleOrDegree: 'Full Stack Developer Intern',
-        period: 'Aug. 2025 – Jan. 2026',
+        period: 'Aug. 2025 – Aug. 2026',
         highlights: [
           "Improved Acrobite's main website by enhancing UI/UX, performance, and overall responsiveness.",
           'Developed and integrated frontend & backend features using HTML, CSS, TypeScript, Python, MySQL, and Firebase.',
@@ -507,7 +507,7 @@ export const PORTFOLIO_CONTENT: PortfolioContent = {
       { label: 'Projects', href: '#projects' },
       { label: 'Experience', href: '#experience' },
       { label: 'FAQ', href: '#faq' },
-      { label: 'Resume PDF', href: '/assets/Arvind_IIT_Patna_Resume.pdf' },
+      { label: 'Resume PDF', href: '/assets/IIT_Patna_Resume__1.pdf' },
     ],
   },
   socials: [

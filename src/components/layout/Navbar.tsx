@@ -2,16 +2,15 @@
 
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Command, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { PORTFOLIO_CONTENT } from '@/data/content';
 import { useActiveSection } from '@/hooks/useActiveSection';
 
 interface NavbarProps {
-  onOpenCommandPalette: () => void;
   onOpenResume: () => void;
 }
 
-export function Navbar({ onOpenCommandPalette, onOpenResume }: NavbarProps) {
+export function Navbar({ onOpenResume }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -49,17 +48,13 @@ export function Navbar({ onOpenCommandPalette, onOpenResume }: NavbarProps) {
           aria-label="Primary navigation"
           className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-8 lg:px-12"
         >
-          {/* Wordmark */}
+          {/* Brand Name */}
           <a
             href="#hero"
-            className="inline-flex items-center gap-2 font-display text-xl font-bold tracking-tight text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-lg px-1"
+            className="inline-flex items-center font-display text-xl font-bold tracking-tight text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-lg px-1"
           >
             <span>
-              {PORTFOLIO_CONTENT.meta.wordmark.replace('.', '')}
-              <span className="text-brand">.</span>
-            </span>
-            <span className="hidden sm:inline-flex items-center rounded-full border border-gray-900 bg-gray-900 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
-              2026
+              Arvind <span className="text-brand">Kumar</span>
             </span>
           </a>
 
@@ -91,17 +86,6 @@ export function Navbar({ onOpenCommandPalette, onOpenResume }: NavbarProps) {
             </ul>
 
             <div className="flex items-center gap-2.5">
-              <button
-                type="button"
-                onClick={onOpenCommandPalette}
-                aria-label="Open command palette (Ctrl+K)"
-                title="Command Palette (Ctrl/Cmd + K)"
-                className="inline-flex items-center gap-1.5 rounded-full border border-gray-300 bg-surface-muted px-3 py-1.5 text-xs font-medium text-gray-600 transition hover:border-gray-900 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-              >
-                <Command className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>K</span>
-              </button>
-
               <a
                 href={PORTFOLIO_CONTENT.nav.ctaHref}
                 className="inline-flex items-center justify-center rounded-full border-2 border-gray-900 bg-brand px-5 py-2 font-display text-sm font-semibold text-white shadow-brutal-sm transition hover:-translate-y-0.5 hover:bg-brand-hover hover:shadow-brutal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
@@ -113,14 +97,6 @@ export function Navbar({ onOpenCommandPalette, onOpenResume }: NavbarProps) {
 
           {/* Mobile Controls */}
           <div className="flex items-center gap-2 md:hidden">
-            <button
-              type="button"
-              onClick={onOpenCommandPalette}
-              aria-label="Open command palette"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-gray-300 bg-surface-muted text-gray-700"
-            >
-              <Command className="h-4 w-4" aria-hidden="true" />
-            </button>
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
@@ -149,8 +125,7 @@ export function Navbar({ onOpenCommandPalette, onOpenResume }: NavbarProps) {
           >
             <div className="flex items-center justify-between border-b border-gray-200 pb-4">
               <span className="font-display text-2xl font-bold text-gray-900">
-                {PORTFOLIO_CONTENT.meta.wordmark.replace('.', '')}
-                <span className="text-brand">.</span>
+                Arvind <span className="text-brand">Kumar</span>
               </span>
               <button
                 type="button"

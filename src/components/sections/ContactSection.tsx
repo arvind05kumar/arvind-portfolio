@@ -15,6 +15,10 @@ export function ContactSection() {
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [statusBanner, setStatusBanner] = useState<{
+    type: 'success' | 'info' | 'error';
+    text: string;
+  } | null>(null);
 
   const handleCopyEmail = async () => {
     try {
@@ -31,15 +35,30 @@ export function ContactSection() {
     if (meta.calComUrl) {
       window.open(meta.calComUrl, '_blank', 'noopener,noreferrer');
     } else {
-      showToast(`Cal.com link not configured yet — email ${meta.email}`, 'info');
+      if (!message.trim()) {
+        setMessage("Hi Arvind, I'd like to schedule a call to discuss ");
+      }
+      const nameInput = document.getElementById('contact-name');
+      nameInput?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      window.setTimeout(() => nameInput?.focus(), 350);
     }
+  };
+
+  const resetForm = () => {
+    setName('');
+    setEmail('');
+    setMessage('');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim() || !message.trim()) return;
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+    const trimmedMessage = message.trim();
+    if (!trimmedName || !trimmedEmail || !trimmedMessage) return;
 
     setSubmitting(true);
+    setStatusBanner(null);
     try {
       const formspreeUrl =
         process.env.NEXT_PUBLIC_FORMSPREE_URL || meta.formspreeEndpoint || '';
@@ -48,36 +67,82 @@ export function ContactSection() {
         const res = await fetch(formspreeUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ name, email, message }),
+          body: JSON.stringify({
+            name: trimmedName,
+            email: trimmedEmail,
+            message: trimmedMessage,
+          }),
         });
         if (!res.ok) throw new Error('Formspree failed');
-        showToast('Message sent! I will get back to you soon.');
-        setName('');
-        setEmail('');
-        setMessage('');
-      } else {
-        const res = await fetch('/api/contact', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, email, message }),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Failed to send');
-
-        if (data.mode === 'mailto-fallback') {
-          showToast('Form API key not set — opening your mail app...', 'info');
-          window.location.href = `mailto:${meta.email}?subject=${encodeURIComponent(
-            `Portfolio Inquiry from ${name}`
-          )}&body=${encodeURIComponent(`${message}\n\nFrom: ${name} (${email})`)}`;
-        } else {
-          showToast('Message sent! I will get back to you soon.');
-        }
-        setName('');
-        setEmail('');
-        setMessage('');
+        const msg = `Message sent! Delivered to ${meta.email}.`;
+        showToast(msg);
+        setStatusBanner({ type: 'success', text: msg });
+        resetForm();
+        return;
       }
-    } catch {
-      showToast(`Could not submit automatically. Email me at ${meta.email}`, 'info');
+
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: trimmedName,
+          email: trimmedEmail,
+          message: trimmedMessage,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to send');
+
+      const targetEmail: string = data.toEmail || meta.email;
+
+      if (data.mode === 'formsubmit') {
+        const fsRes = await fetch(
+          `https://formsubmit.co/ajax/${encodeURIComponent(targetEmail)}`,
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Accept: 'application/json',
+            },
+            body: JSON.stringify({
+              name: trimmedName,
+              email: trimmedEmail,
+              message: trimmedMessage,
+              _subject: `Portfolio Inquiry from ${trimmedName}`,
+              _replyto: trimmedEmail,
+              _template: 'table',
+              _captcha: 'false',
+            }),
+          }
+        );
+
+        const fsData = await fsRes.json().catch(() => ({}));
+        const fsMsg = typeof fsData?.message === 'string' ? fsData.message : '';
+
+        if (fsMsg.toLowerCase().includes('activat')) {
+          const infoText = `One-time setup: FormSubmit sent an activation link to ${targetEmail}. Click "Activate Form" in your inbox once and all future messages will arrive automatically.`;
+          showToast(infoText, 'info');
+          setStatusBanner({ type: 'info', text: infoText });
+          resetForm();
+          return;
+        }
+
+        if (!fsRes.ok || fsData?.success === 'false' || fsData?.success === false) {
+          throw new Error(fsMsg || 'Could not deliver message via FormSubmit');
+        }
+      }
+
+      const successText = `Message sent! Delivered directly to ${targetEmail}.`;
+      showToast(successText);
+      setStatusBanner({ type: 'success', text: successText });
+      resetForm();
+    } catch (err) {
+      const errorText =
+        err instanceof Error && err.message
+          ? `${err.message}. You can also email ${meta.email} directly.`
+          : `Could not send message automatically. Please email ${meta.email} directly.`;
+      showToast(errorText, 'info');
+      setStatusBanner({ type: 'error', text: errorText });
     } finally {
       setSubmitting(false);
     }
@@ -201,6 +266,22 @@ export function ContactSection() {
                 <span>{submitting ? 'Sending...' : 'Send Message'}</span>
               </button>
             </div>
+
+            {statusBanner && (
+              <div
+                role="status"
+                aria-live="polite"
+                className={`mt-4 rounded-xl border-2 px-4 py-3 text-xs font-medium sm:text-sm ${
+                  statusBanner.type === 'success'
+                    ? 'border-emerald-700 bg-emerald-50 text-emerald-900'
+                    : statusBanner.type === 'info'
+                    ? 'border-blue-700 bg-blue-50 text-blue-900'
+                    : 'border-red-700 bg-red-50 text-red-900'
+                }`}
+              >
+                {statusBanner.text}
+              </div>
+            )}
           </form>
         </Reveal>
       </div>

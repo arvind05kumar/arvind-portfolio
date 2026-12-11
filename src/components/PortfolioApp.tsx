@@ -40,10 +40,7 @@ export function PortfolioApp({ githubRepos }: PortfolioAppProps) {
   return (
     <>
       <ScrollProgress />
-      <Navbar
-        onOpenCommandPalette={() => setPaletteOpen(true)}
-        onOpenResume={() => setResumeOpen(true)}
-      />
+      <Navbar onOpenResume={() => setResumeOpen(true)} />
 
       <main id="main-content">
         <HeroSection onOpenResume={() => setResumeOpen(true)} />
